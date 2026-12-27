@@ -139,7 +139,7 @@
         <span class="cover"></span>${save.rooms[i].key?`<span class="badge">${toy('key')}</span>`:''}
         <span class="plate puff">${w.name}<span class="go">${icon('play')}</span></span>
       </button>`).join('')}</div>
-    </div><a id="mode" href="${parents?'?mode=kids':'?mode=parents'}">${toy(parents?'mushroom':'trophy')}${parents?'어린이 모드로':'엄마·아빠 초고난도'}${icon('right')}</a></section>`;
+    </div><nav class="series" aria-label="다른 모험"><a id="moon-link" href="?mode=moon">${toy('star')} 달빛 탐정단</a><a id="mode" href="${parents?'?mode=kids':'?mode=parents'}">${toy(parents?'mushroom':'trophy')}${parents?'어린이 모드로':'엄마·아빠 초고난도'}${icon('right')}</a></nav></section>`;
     drawHud();
     document.querySelectorAll('.island').forEach((button,i)=>{
       button.onclick=()=>enter(i);
@@ -148,8 +148,9 @@
     window.scrollTo(0,0);
   }
   function locationFor(world,review=false) {
-    // Links to the new adventure can resume here. Home still opens the map.
+    // Old museum links may have no mode. Refreshing the map should stay here.
     const url=new URL(location.href);
+    if(!world&&!parents) url.searchParams.set('mode','kids');
     if(world?.id==='coast') url.searchParams.set('island','coast');
     else url.searchParams.delete('island');
     if(review) url.searchParams.set('review','oido');
@@ -344,6 +345,13 @@
       map();
     }
   }
+  const params=new URLSearchParams(location.search);
+  const review=params.get('review')==='oido';
+  if(!parents && !review && params.get('island')!=='coast' && params.get('mode')!=='kids'){
+    window.startMoon({stage,hud,panel,modal,closePanel,icon,toy,pop,burst,
+      sound:save.sound,setSound:on=>{save.sound=on}});
+    return;
+  }
   window.addEventListener('pageshow', refreshMap);
   window.addEventListener('storage',e=>{if(e.key===storage) refreshMap()});
   const museum=window.createOidoJournal({parents,modal,toy,icon,pop,burst});
@@ -357,8 +365,6 @@
       $('#oido').focus({preventScroll:true});
     });
   }
-  const params=new URLSearchParams(location.search);
-  const review=params.get('review')==='oido';
   if(params.get('island')==='coast'||review) enter(worlds.findIndex(w=>w.id==='coast'),review);
   else map();
 })();
