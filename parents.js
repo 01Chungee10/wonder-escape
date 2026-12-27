@@ -1,6 +1,6 @@
 (() => {
   'use strict';
-  window.parentQuests = [window.adultForest, window.adultCandy, window.adultPirate, window.adultSpace];
+  window.parentQuests = [window.adultForest, window.adultCandy, window.adultPirate, window.adultSpace, window.adultCoast];
   // Scratch work belongs to this tab only. Never put typed text into HTML.
   const notes = new WeakMap();
 
@@ -37,6 +37,7 @@
       </section>`;
     find('.challenge-prompt').textContent = q.prompt;
     find('.story').textContent = q.story;
+    q.illustrate?.(find('.evidence'),clues);
     const hint = find('.hint');
     const hints = [find('#hint'), find('#hint2')];
     hints.forEach((b,i) => b.onclick = () => {
@@ -60,12 +61,14 @@
       pressed.forEach((el,i) => {
         const index = answer.indexOf(i);
         el.setAttribute('aria-pressed', index >= 0);
-        if(isGrid) el.innerHTML = index<0?'':toy('star');
+        if(isGrid && q.drawCell) q.drawCell(el,i,answer);
+        else if(isGrid) el.innerHTML = index<0?'':toy('star');
         else {
           const position = el.querySelector('.rank');
           position.textContent = index<0?'':isSequence?String(index+1):'✓';
         }
       });
+      if(q.describeSelection) find('.method').textContent=q.describeSelection(answer.length);
       if(!isGrid && !isNumber) {
         const recap = find('.recap');
         recap.textContent = answer.length ? answer.map(i=>q.labels[i]).join(isSequence?' → ':' · ')

@@ -6,7 +6,8 @@
     {id:'forest', name:'버섯 숲', spots:[['꽃이 핀 창가',18.5,35,44.5],['나무 상자',21,69,57.5],['토끼의 책장',81,52,51]]},
     {id:'candy', name:'과자 마을', spots:[['쿠키 오븐',22,68,57.5],['사탕 단지',83,30,42],['딸기 케이크',84,58,53]]},
     {id:'pirate', name:'해적선', spots:[['배의 키',14,24,37],['보물 지도',17,66,53.5],['보물 상자',82,66,54]]},
-    {id:'space', name:'우주 기지', spots:[['우주 창문',16,31,42],['조종대',16,68,54],['로켓',83,40,46]]}
+    {id:'space', name:'우주 기지', spots:[['우주 창문',16,31,42],['조종대',16,68,54],['로켓',83,40,46]]},
+    {id:'coast', name:'선사시대', spots:[['물고기 그물',17,34,43],['조개 목걸이',17,71,56],['빗살무늬 토기',84,57,51]]}
   ];
   const pictures = {
     key:'열쇠',star:'별',lock:'자물쇠',trophy:'우승컵',carrot:'당근',flower:'꽃',mushroom:'버섯',acorn:'도토리',
@@ -42,9 +43,13 @@
   function readSave() {
     try {
       const old = JSON.parse(localStorage.getItem(storage));
-      if (Array.isArray(old?.rooms) && old.rooms.length===4 && old.rooms.every(r=>
+      if (Array.isArray(old?.rooms) && old.rooms.length>0 && old.rooms.length<=worlds.length && old.rooms.every(r=>
         Array.isArray(r?.stars) && r.stars.length===3 && r.stars.every(n=>[0,1,2].includes(n)) &&
-        typeof r.key==='boolean' && typeof r.finished==='boolean')) return old;
+        typeof r.key==='boolean' && typeof r.finished==='boolean')) {
+        // New islands are appended in map order. Keep existing stars and keys.
+        while(old.rooms.length<worlds.length) old.rooms.push(empty());
+        return old;
+      }
     } catch { saved=false; }
     return null;
   }
@@ -100,7 +105,7 @@
   }
   function drawHud() {
     hud.innerHTML = (room===-1 ?
-      `<button id="book" class="puff first" aria-label="모은 열쇠 ${tally()}개, 탐험 기록">${toy('key')}${tally()} / 4</button>` :
+      `<button id="book" class="puff first" aria-label="모은 열쇠 ${tally()}개, 탐험 기록">${toy('key')}${tally()} / ${worlds.length}</button>` :
       `<button id="home" class="puff first" aria-label="섬 지도로 돌아가기">${icon('home')}${active().name}</button>
       <button id="stars" class="puff stars" aria-label="별 ${count()}개, 단서 보기">${stars().map(n=>`<span class="${n===2?'':'dim'}">${toy('star')}</span>`).join('')}</button>`) +
       `<button id="sound" class="puff round" aria-label="효과음" aria-pressed="${save.sound}">${icon(save.sound?'sound':'mute')}</button>
@@ -123,6 +128,7 @@
     closePanel();
     $('#confetti').replaceChildren();
     room=-1;
+    locationFor();
     document.body.className='';
     const d='M0 80 Q130 -54 260 80T520 80T780 80T1040 80';
     const path=cls=>`<svg class="route ${cls}" viewBox="0 0 1040 115" preserveAspectRatio="none" aria-hidden="true"><path d="${d}"/></svg>`;
@@ -141,18 +147,32 @@
     });
     window.scrollTo(0,0);
   }
+  function locationFor(world) {
+    // Links to the new adventure can resume here. Home still opens the map.
+    const url=new URL(location.href);
+    if(world?.id==='coast') url.searchParams.set('island','coast');
+    else url.searchParams.delete('island');
+    if(url.href!==location.href) {
+      try { history.replaceState(null,'',url) } catch {} // Allow local file play.
+    }
+  }
   function enter(i) {
     closePanel();
     room=i;
-    if(save.rooms[i].finished) return finish(false);
+    locationFor(active());
     scene();
+    if(save.rooms[i].finished) finish(false);
   }
   function scene(focus) {
     document.body.className='playing';
     const w=active(),ready=count()===3;
-    const message=parents?(ready?'마지막 관문 · 문을 눌러 도전하세요':'초고난도 · 세 곳의 단서를 찾아보세요'):
+    const coast=w.id==='coast';
+    const progress=parents?
+      ['밀물에 길이 잠겼어요. 세 단서로 돌문을 여세요.','첫 단서를 찾았어요. 남은 두 곳을 살펴보세요.','단서 하나만 더 찾으면 돌문을 열 수 있어요.']:
+      ['밀물이 들어왔어! 반짝이는 세 곳을 살펴봐.','별 하나를 찾았어! 남은 두 곳도 살펴봐.','별이 두 개야! 마지막 하나를 찾아 줘.'];
+    const message=coast && !ready ? progress[count()] : parents?(ready?'마지막 관문 · 문을 눌러 도전하세요':'초고난도 · 세 곳의 단서를 찾아보세요'):
       (ready?'별이 다 모였어! 문을 눌러 암호를 풀어 봐!':'반짝이는 곳을 눌러 별 3개를 찾아봐!');
-    stage.innerHTML=`<section class="room" aria-label="${w.name}" style="--art:url(art/${w.id}.webp)">
+    stage.innerHTML=`<section class="room room-${w.id}" aria-label="${w.name}" style="--art:url(art/${w.id}.webp)">
       <div class="picture">
         <picture><source media="(max-aspect-ratio: 1/1)" srcset="art/${w.id}-tall.webp">
         <img alt="${w.name}의 잠긴 문" src="art/${w.id}.webp" draggable="false"></picture>
@@ -160,7 +180,7 @@
         <span>${stars()[j]===2?toy('star'):stars()[j]===1?'1/2':icon('plus')}</span></button>`).join('')}
         <button class="door ${ready?'ready':''}" aria-label="${ready?'마지막 암호 풀기':'잠긴 문'}">${ready?`<span>${toy('key')}</span>`:''}</button>
       </div>
-      <button class="message puff">${message}</button>
+      <button class="message puff">${message}${coast && !ready ? icon("help") : ""}</button>
     </section>`;
     drawHud();
     document.querySelectorAll('.spot').forEach((btn,i)=>btn.onclick=()=>stars()[i]===2?clues():puzzle(i));
@@ -191,6 +211,17 @@
   }
   const action = (label,id='next',cls='primary')=>`<button class="action ${cls}" id="${id}">${label}</button>`;
   function how(){
+    if(active()?.id==='coast'){
+      modal('밀물 동굴의 비밀',`<p>${parents?'밀물이 동굴 입구를 막았습니다. 수달이 가리키는 해님 돌문 너머에 마을로 통하는 높은 길이 있어요.':'“안녕, 태희와 세희! 나는 수달이야. 바닷물이 들어와서 돌아갈 길이 잠겼어. 해님 돌문을 열면 높은 길로 마을에 갈 수 있어!”'}</p>
+        <div class="tips">
+          <p>${toy('shell')}신석기 사람들은 조개로 몸을 꾸미고 흙으로 빚은 그릇에 무늬를 새겼어요.</p>
+          <p>${toy('star')}그물, 목걸이, 토기에서 두 문제씩 풀어요. 위쪽의 별을 누르면 모은 단서가 보여요.</p>
+          <p>${toy('key')}모은 숫자 세 개로 돌문을 열어 보세요. 시간제한은 없어요. ${parents?'힌트 두 단계와 메모도 쓸 수 있어요.':'막히면 힌트를 눌러 봐요.'}</p>
+        </div><p class="note">신석기 바닷가를 상상해서 만든 이야기예요.<br>${saved?'진행 기록은 이 브라우저에 저장돼요.':'이 브라우저에서는 저장할 수 없어요.'}</p>
+        ${action('동굴 탐험하기')}`);
+      $('#next').onclick=closePanel;
+      return;
+    }
     if(parents){
       modal('엄마·아빠 초고난도',`<p>섬마다 여섯 문제와 마지막 관문이 있습니다.</p>
         <div class="tips">
@@ -208,7 +239,7 @@
         <p><span class="mini-plus">${icon('plus')}</span>반짝이는 곳마다 문제가 2개씩 있어.</p>
         <p>${toy('star')}두 문제를 풀면 별과 단서를 얻어.</p>
         <p>${toy('key')}별 3개를 모으고 문의 암호를 풀어 봐!</p>
-        <p>${toy('trophy')}네 섬의 열쇠를 모으면 탐험 성공!</p>
+        <p>${toy('trophy')}모든 섬의 열쇠를 모으면 탐험 성공!</p>
       </div><p class="note">시간제한은 없어. 어려울 땐 힌트를 눌러 봐.<br>${saved?'이 브라우저에 진행 상황이 저장돼.':'이 브라우저에서는 진행을 저장할 수 없어.'}</p>
       ${action('알겠어!')}`);
     $('#next').onclick=closePanel;
@@ -279,14 +310,15 @@
     else q.start(context);
   }
   function finish(celebrate){
-    const w=active(),all=tally()===4;
+    const w=active(),all=tally()===worlds.length;
     const back=()=>map(room);
-    modal(all?'네 섬 모두 탈출 성공!':w.name+' 탈출 성공!',`
-      <p>${all?(parents?'엄마와 아빠, 초고난도 황금 열쇠를 모두 모았어요!':'태희와 세희, 둘이서 황금 열쇠를 모두 모았어!'):currentQuest().outro}</p>
+    modal(all?'모든 섬 탈출 성공!':w.name+' 탈출 성공!',`
+      <p>${all && w.id==='coast'?currentQuest().outro+'<br>':''}${all?(parents?'엄마와 아빠, 초고난도 황금 열쇠를 모두 모았어요!':'태희와 세희, 둘이서 황금 열쇠를 모두 모았어!'):currentQuest().outro}</p>
       <div class="keyrow">${save.rooms.map(r=>`<span class="${r.key?'':'dim'}">${toy('key')}</span>`).join('')}</div>
       ${celebrate?`<p class="note solution">${currentQuest().door.why}</p>`:''}
       ${action('섬 지도로 가기')}${action(w.name+' 다시 도전','replay','secondary')}`,back,
-      `<div class="award">${toy(all?'trophy':'key')}</div>`);
+      w.id==='coast'?'<img class="reef-ending" src="art/coast-ending.webp" alt="돌문 너머 바닷가 마을에서 황금 열쇠를 든 수달">':
+        `<div class="award">${toy(all?'trophy':'key')}</div>`);
     $('#next').onclick=back;
     $('#replay').onclick=()=>{save.rooms[room]={...empty(),key:true};keep('replay');closePanel();scene()};
     if(celebrate) burst();
@@ -304,5 +336,7 @@
   }
   window.addEventListener('pageshow', refreshMap);
   window.addEventListener('storage',e=>{if(e.key===storage) refreshMap()});
-  map();
+  const destination=new URLSearchParams(location.search).get('island');
+  if(destination==='coast') enter(worlds.findIndex(w=>w.id===destination));
+  else map();
 })();
