@@ -215,17 +215,17 @@ h2{font-size:clamp(26px,6.9vw,36px);line-height:1.2;padding:0 26px;margin:0 0 12
 .island .badge{display:grid;place-items:center;aspect-ratio:1}
 .prompt,.letter,.note,.feedback,.sheet p{text-wrap:pretty}
 @media(max-height:530px) and (min-width:660px){
-  dialog:has(#board){width:min(96vw,790px);max-height:96dvh}
-  .sheet:has(#board){display:grid;grid-template-columns:minmax(215px,1fr) minmax(365px,1.5fr);padding:16px 20px;column-gap:16px;align-items:center;grid-template-rows:auto auto 1fr auto auto auto;min-height:310px}
-  .sheet:has(#board) .dismiss{top:6px;left:8px;width:36px;height:36px}
-  .sheet:has(#board) h2{margin:7px 0;padding:0}
-  .sheet:has(#board) .chapter{padding-left:12px}
-  .sheet:has(#board) #board{grid-column:2;grid-row:1 / span 6;margin:0}
-  .sheet:has(#board) .letter{font-size:17px;padding:10px;margin-bottom:10px}
-  .sheet:has(#board) .answers .tile{min-height:43px;padding:5px;font-size:17px}
-  .sheet:has(#board) .help-btn{padding:5px 9px}
-  .sheet:has(#board) .hint{margin-top:6px}
-  .sheet:has(#board) .counter{margin:4px 0}
+  dialog:has(#board:not(.challenge)){width:min(96vw,790px);max-height:96dvh}
+  .sheet:has(#board:not(.challenge)){display:grid;grid-template-columns:minmax(215px,1fr) minmax(365px,1.5fr);padding:16px 20px;column-gap:16px;align-items:center;grid-template-rows:auto auto 1fr auto auto auto;min-height:310px}
+  .sheet:has(#board:not(.challenge)) .dismiss{top:6px;left:8px;width:36px;height:36px}
+  .sheet:has(#board:not(.challenge)) h2{margin:7px 0;padding:0}
+  .sheet:has(#board:not(.challenge)) .chapter{padding-left:12px}
+  .sheet:has(#board:not(.challenge)) #board{grid-column:2;grid-row:1 / span 6;margin:0}
+  .sheet:has(#board:not(.challenge)) .letter{font-size:17px;padding:10px;margin-bottom:10px}
+  .sheet:has(#board:not(.challenge)) .answers .tile{min-height:43px;padding:5px;font-size:17px}
+  .sheet:has(#board:not(.challenge)) .help-btn{padding:5px 9px}
+  .sheet:has(#board:not(.challenge)) .hint{margin-top:6px}
+  .sheet:has(#board:not(.challenge)) .counter{margin:4px 0}
 }
 
 

@@ -1,0 +1,158 @@
+/* The same map, with an explicit link between two independent saves. */
+.sky{display:flex;flex-direction:column;justify-content:center;align-items:center}
+.map{flex:none}
+#mode{
+  isolation:isolate;display:inline-flex;align-items:center;justify-content:center;gap:.42em;
+  position:relative;text-decoration:none;color:white;background:linear-gradient(#654dba,#372078);
+  font-size:clamp(17px,min(2.05vw,2.9svh),30px);line-height:1.1;padding:.26em .85em .29em .55em;
+  min-height:44px;border:2px solid #fffaf2;border-radius:40px;
+  box-shadow:0 3px 0 #261955,0 6px 11px #26346c55,inset 0 2px 3px #fff5;
+}
+#mode .toy{font-size:1.43em}
+#mode svg{font-size:.9em}
+#mode:focus-visible{outline:3px solid #0c355b;outline-offset:5px}
+@media(min-aspect-ratio:21/20){
+  .map{width:min(98vw,calc(153svh - 35px),1880px)}
+  #mode{margin-top:clamp(-28px,-2.6svh,-7px)}
+  .sky{padding:6px 0 12px}
+}
+@media(max-aspect-ratio:21/20){
+  .sky{gap:clamp(14px,2.7svh,30px)}
+  .map{width:min(97vw,calc(58svh - 88px))}
+  #mode{font-size:clamp(17px,4.45vw,24px)}
+}
+@media(max-aspect-ratio:21/20) and (max-height:620px){
+  .sky{gap:11px;padding-bottom:11px}
+  .map{width:min(97vw,calc(57svh - 89px))}
+}
+@media(max-height:480px) and (orientation:landscape){
+  .sky{padding:4px 0 9px}
+  .map{width:min(98vw,calc(161svh - 83px))}
+  #mode{min-height:36px;font-size:16px;margin-top:-4px}
+}
+.parents .sky{background-color:#4a4490;background-image:linear-gradient(#1b1475df,#3e59b397 54%,#573a83b0),url(art/sky.webp)}
+.parents .map p{color:#fff5b0;text-shadow:0 2px 1px #361667,0 3px 6px #11042480}
+.parents #mode{background:var(--face);color:var(--ink);box-shadow:var(--soft)}
+.parents .spot:not(.s2)>span,.parents .mini-plus{background:linear-gradient(#9e79ff,#6432c3);box-shadow:inset 0 -3px 5px #482397,inset 0 3px 4px #dbc9ff,0 3px 7px #190c6480}
+.parents .spot svg{filter:drop-shadow(0 2px 1px #452080)}
+.parents .message{color:#402078}
+.parents .solution,.challenge,.parents .tips{font-family:'Apple SD Gothic Neo','Malgun Gothic',system-ui,sans-serif;font-size:17px;line-height:1.58;letter-spacing:-.02em}
+.parents .solution{font-weight:500;text-align:left;white-space:pre-line}
+.parents dialog:has(#board.challenge){width:min(900px,95vw);max-height:94dvh}
+.parents .sheet:has(#board.challenge){display:block;padding:22px clamp(18px,3.5vw,34px) 27px;min-height:0}
+.parents .sheet:has(#board.challenge) .dismiss{top:14px;left:auto;right:14px;width:42px;height:42px}
+.parents .sheet:has(#board.challenge) h2{margin:4px 24px 14px;padding:0;font-size:clamp(25px,4.7vw,34px);text-wrap:balance}
+.parents .chapter{font-size:17px;color:#6546a8;padding:0}
+#board.challenge{
+  display:grid;grid-template-columns:1.22fr 1fr;align-items:center;
+  gap:clamp(18px,3vw,34px);margin:0;min-width:0;
+}
+.reason,.solve{min-width:0}
+.reason{text-align:left}
+.challenge-prompt{font:400 clamp(20px,2.7vw,24px)/1.35 Jua,sans-serif;text-wrap:pretty}
+.evidence{padding:14px 17px;border-radius:18px;margin:12px 0 14px;background:#f0ecfc}
+.story,.challenge .hint{white-space:pre-line;font-weight:500;font-size:clamp(15px,1.9vw,17px);line-height:1.62;text-wrap:pretty;user-select:text;-webkit-user-select:text}
+.clue-strip{display:flex;justify-content:center;gap:.45em;margin-bottom:10px}
+.clue-strip > span{display:flex;align-items:center;gap:4px;border-radius:14px;padding:3px 9px;background:white;color:#493383;font:21px Jua,sans-serif}
+.clue-strip .toy{font-size:26px}
+.aids,.solve-actions{display:flex;justify-content:center;gap:9px}
+.aids{justify-content:flex-start}
+.challenge button,.challenge .method,.challenge .recap{font-family:Jua,'Apple SD Gothic Neo',sans-serif}
+.challenge .help-btn{font-size:17px;min-height:40px;padding:6px 14px}
+#hint2{color:#874814;background:#ffefb9}
+#hint2[aria-expanded=true],.aids button[aria-expanded=true]{box-shadow:inset 0 0 0 2px currentColor}
+.challenge .hint{margin-top:10px;font-size:16px}
+#scratch{display:block;width:100%;margin-top:12px;padding:10px 13px;border:1px solid #6c6790;border-radius:13px;resize:vertical;font:inherit;font-size:16px;color:inherit;text-align:left}
+#scratch[hidden]{display:none}
+.solve{padding:16px;border-radius:24px;background:#eff7ff}
+.method{font-size:18px;color:#345574;line-height:1.3;margin-bottom:12px}
+.puzzle-grid{
+  display:grid;margin:0 auto;padding-right:14px;align-items:center;gap:5px;
+  grid-template-columns:14px repeat(var(--size),minmax(0,1fr));font:16px Jua,sans-serif;color:#456589;
+  max-width:calc(20px + 58px * var(--size))
+}
+.puzzle-grid button{display:grid;place-items:center;aspect-ratio:1;border-radius:24%;font-size:clamp(32px,5vw,44px);line-height:1;background:#312d69;box-shadow:inset 0 2px 3px #1b1047}
+.puzzle-grid button:empty:after{content:"";background:#a99fdb;width:5px;height:5px;border-radius:50%}
+.puzzle-grid button[aria-pressed=true]{background:#5c40b0;box-shadow:inset 0 0 0 2px #957df4}
+.puzzle-grid .toy{width:90%;height:90%}
+.recap,#digits{display:block;border:2px solid #b8cee3;background:#fff;border-radius:14px;width:100%;padding:10px;color:#372471;line-height:1.35;margin-bottom:12px;font-size:18px;min-height:46px}
+#digits{text-align:center;font:25px Jua,sans-serif;letter-spacing:.10em}
+#digits:focus-visible,#scratch:focus-visible{outline:3px solid #6f50a5;outline-offset:1px}
+.choices,.keypad{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.interface .tile{position:relative;min-height:46px;padding:5px 4px;font-size:21px}
+.keypad .tile,.choices .tile{background:linear-gradient(white,#e6f0ff);box-shadow:0 3px #b1cbe4,0 4px 4px #25518619}
+#erase{grid-column:span 2;color:#355880;font-size:18px}
+#erase svg{vertical-align:-.15em}
+.choices button[aria-pressed=true] {background:linear-gradient(#8968e1,#5837a9);color:white;box-shadow:0 3px #372071}
+.rank:not(:empty){display:grid;place-items:center;position:absolute;right:-5px;top:-5px;font:16px/1 Jua,sans-serif;border-radius:50%;width:22px;height:22px;background:#ffdf67;color:#33245a;box-shadow:0 1px 2px #30256759}
+.challenge .feedback{margin:10px 0 6px;font-size:15px;min-height:1.35em;font-weight:600}
+.solve-actions button,.review{display:flex;gap:5px;align-items:center;justify-content:center;min-height:46px;border-radius:15px;font-size:18px}
+.clear-entry{flex:1;color:#345574}
+.check-entry{flex:1.6;color:white;background:linear-gradient(#7954cf,#4b2b99);box-shadow:inset 0 2px 2px #ffffff55,0 3px 0 #331c72}
+.solve-actions:has(:disabled){display:none}
+.memory-line{display:flex;align-items:center;justify-content:center;margin:17px auto;font-size:min(4.1vw,46px)}
+.review{margin:12px auto 0;color:#245e92}
+.tile.ready-to-solve{padding:7px 14px;font-size:18px}
+@media(max-width:730px){
+  .parents dialog:has(#board.challenge){width:min(95vw,535px)}
+  .parents .sheet:has(#board.challenge){padding:19px 15px 21px}
+  .parents .sheet:has(#board.challenge) .dismiss{top:8px;right:8px}
+  .parents .chapter{font-size:15px}
+  .parents .sheet:has(#board.challenge) h2{margin:7px 12px 13px}
+  #board.challenge{display:block}
+  .aids{justify-content:center}
+  .evidence{padding:11px 13px;margin:9px 0}
+  .solve{margin-top:12px;padding:12px}
+  .method{font-size:17px;margin-bottom:7px}
+  .memory-line{font-size:min(11vw,54px)}
+  .puzzle-grid button{font-size:min(9.8vw,43px)}
+  .challenge .help-btn{font-size:16px;padding:5px 10px}
+  .interface .tile{font-size:19px}
+  .parents .solution{font-size:16px}
+}
+@media(min-width:631px) and (max-height:530px){
+  .parents dialog:has(#board.challenge){width:min(98vw,890px);max-height:96dvh}
+  .parents .sheet:has(#board.challenge){padding:10px 18px 14px}
+  .parents .sheet:has(#board.challenge) h2{font-size:24px;margin:0 0 7px}
+  .parents .sheet:has(#board.challenge) .chapter{font-size:15px}
+  #board.challenge{display:grid;grid-template-columns:1.1fr 1fr;align-items:start;gap:16px}
+  .story,.challenge .hint{font-size:15px;line-height:1.45}
+  .challenge .help-btn{font-size:15px;padding:5px 9px;min-height:36px}
+  .challenge-prompt{font-size:19px}
+  .solve{margin:0;padding:10px}
+  .evidence{margin:6px 0;padding:8px 12px}
+  .puzzle-grid{max-width:238px}
+  .method{margin-bottom:4px;font-size:16px}
+  .challenge .feedback:empty{display:none}
+  .solve-actions{margin-top:9px}
+  .interface .tile,.solve-actions button{min-height:38px;font-size:18px}
+  .memory-line{font-size:4.5vw}
+  .choices,.keypad{gap:7px}
+  #digits{font-size:20px;padding:3px;min-height:37px;margin-bottom:7px}
+}
+@media(hover:hover){
+  #mode:hover,.check-entry:hover,.puzzle-grid button:hover{filter:brightness(1.13)}
+}
+@media(prefers-reduced-motion:no-preference){
+  #mode{transition:filter 150ms ease-out,scale 150ms ease-out}
+  #mode:active{scale:.96}
+}
+@media(min-width:631px) and (max-height:530px){
+  .parents .sheet:has(#board.challenge){padding:10px 16px 14px}
+  .parents .sheet:has(#board.challenge) .chapter,
+  .parents .sheet:has(#board.challenge) #panel-title{display:inline-block;font-size:18px;margin:0 5px 7px;line-height:1.1}
+  .parents .sheet:has(#board.challenge) .dismiss{width:34px;height:34px;top:3px;right:12px}
+  .parents .sheet:has(#board.challenge) .method:has(+ .interface .puzzle-grid){display:none}
+  .solve:has(.puzzle-grid){padding-block:6px 9px}
+  .puzzle-grid{max-width:min(238px,60dvh)}
+  .solve-actions button{min-height:39px}
+  .solve:has(.puzzle-grid) .solve-actions{margin-top:5px}
+}
+@media(max-width:630px){
+  .solve:has(#digits) .method{display:none}
+  .keypad{gap:8px}
+  .keypad .tile{min-height:44px;padding:4px}
+  #digits{padding:5px 9px;margin-bottom:8px}
+  .challenge .feedback:empty{min-height:0;margin:14px 0 0}
+  .challenge .feedback{margin:7px 0;font-size:14px}
+}
