@@ -1,0 +1,115 @@
+/* Fixed-coordinate clues share the game sprites and the local Korean font. */
+.clue-figure{
+  display:block;width:100%;max-width:460px;position:relative;margin:12px auto;
+  border:1px solid #d5c9a7;background:#fffaf0;border-radius:17px;overflow:hidden;
+  box-shadow:0 3px 0 #e9deb9;cursor:zoom-in;
+}
+.clue-plate{
+  display:block;width:100%;height:auto;aspect-ratio:360 / 148;
+  font:400 16px/1 Jua,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;
+  stroke:none;fill:none;stroke-width:1.5;stroke-linejoin:round;stroke-linecap:round;
+  background:#fffaf0;
+}
+.clue-plate text{letter-spacing:0;white-space:pre}
+.clue-label{
+  display:flex;gap:.33em;align-items:center;justify-content:center;
+  font:400 14px/1 Jua,sans-serif;color:#674525;background:#f8eac9;min-height:24px;
+}
+.clue-label svg{font-size:15px}
+.tools:has(.clue-figure){flex-wrap:wrap;gap:7px}
+.tools .clue-figure{display:inline-flex;align-items:center;justify-content:center;width:auto;margin:0;background:#d6f5ee;box-shadow:none;border:0;border-radius:24px;min-height:44px;padding:.35em .7em}
+.tools .clue-label{font-size:.86em;background:transparent;color:#0b5a52}
+.tools .clue-plate{display:none}
+.clue-figure:focus-visible,.clue-view button:focus-visible,.clue-scroll:focus-visible{outline:3px solid #1c54a0;outline-offset:3px}
+.clue-view,.moon .clue-view{
+  padding:clamp(10px,2.3vw,22px);background:#fffcf5;width:min(96vw,1050px);max-height:95dvh;
+  color:#282048;border-radius:22px;font-size:clamp(16px,3vw,20px);
+}
+.clue-view header,.clue-tools{display:flex;gap:7px;align-items:center;justify-content:space-between}
+.clue-tools{flex-wrap:wrap;justify-content:center;margin:9px 0 12px}
+.clue-view h2{padding:0;margin:0 0 0 .3em;text-align:left;font-size:1.21em}
+.clue-view button{color:#362968;background:#ede9ff;border:1px solid #c9c2ec;border-radius:14px;min-height:44px;padding:.3em .74em}
+.clue-view .clue-done,.clue-view button[aria-pressed=true]{background:#423384;color:white;border-color:transparent}
+.clue-view .clue-done{flex-shrink:0}
+.clue-view button:disabled{opacity:.48}
+.clue-scroll{overflow:auto;max-height:62dvh;overscroll-behavior:contain;border-radius:12px;border:2px solid #dcca9e;background:#fffaf0}
+.clue-scroll .clue-plate{width:100%;max-width:none}
+.clue-scroll .double{width:200%}
+.clue-plate.drawing{touch-action:none;cursor:crosshair}
+.clue-info{margin:10px 0 0;text-align:center;font-size:.9em}
+.old-tally{margin-top:12px}
+#board:not(.challenge):has(.clue-figure){margin-top:10px}
+#board:not(.challenge) .clue-figure{margin:0 auto 13px}
+#board:has(.clue-figure) .letter{padding:11px 14px;margin-bottom:12px;font-size:.91em}
+#board:has(.clue-figure) .letter>.toy{display:none}
+.m-board .clue-figure{margin:11px auto}
+.m-board .m-story{font-size:.91em}
+.moon .sheet .m-board .m-clues{margin:12px auto}
+.m-board .m-evidence{min-width:0}
+.m-board .m-evidence:has(.m-clues) .clue-plate{max-height:134px}
+.parents dialog:has(#board.challenge){width:min(96vw,990px)}
+.parents .sheet:has(.challenge) h2{margin-bottom:12px}
+.parents .sheet:has(.challenge){padding-block:18px 23px}
+#board.challenge{grid-template-columns:minmax(0,1.24fr) minmax(0,1fr);gap:clamp(16px,2vw,26px)}
+.challenge .clue-figure{max-width:none}
+.challenge .evidence{margin:12px 0;padding:12px 14px}
+.challenge .evidence .story,.parents .solution{font-family:'Apple SD Gothic Neo','Malgun Gothic',sans-serif;line-height:1.54;font-weight:500}
+.parents .solution{white-space:pre-line;user-select:text;-webkit-user-select:text;font-size:clamp(16px,3vw,18px);padding-block:10px;text-align:left}
+.challenge .clue-strip{gap:6px;flex-wrap:wrap}
+.challenge .clue-strip>span{font-size:18px;padding:3px 6px}
+.challenge .clue-strip .toy{font-size:21px}
+.challenge .memory-line .toy{min-width:0;flex:0 1 1em;aspect-ratio:1;height:auto}
+.challenge .choices:has(.long-option){grid-template-columns:repeat(2,minmax(0,1fr))}
+.challenge .choices .long-option{font-size:clamp(16px,2.2vw,19px);padding:.5em .35em}
+.challenge .solve{align-self:center}
+.challenge .aids{flex-wrap:wrap}
+.challenge .solve-actions button{gap:4px;font-size:clamp(16px,2vw,18px)}
+.oi-page .clue-figure{max-width:440px}
+@media(min-width:740px){
+  .moon dialog:has(.m-board){width:min(96vw,975px)}
+  .moon .sheet:has(.m-board){padding-block:18px 23px}
+  .moon .sheet:has(.m-board) h2{margin-bottom:10px}
+  .m-board .m-prompt{font-size:.94em}
+  .parents .challenge .solve,.moon .m-solve{position:sticky;top:10px}
+}
+@media(max-width:730px) and (min-height:531px), (max-width:630px){
+  .parents dialog:has(#board.challenge){width:min(96vw,538px)}
+  .parents .sheet:has(.challenge){padding:16px 13px 20px}
+  .challenge .evidence{padding:11px}
+  .challenge .evidence .story{font-size:16px;line-height:1.48}
+  .challenge .clue-figure,.m-board .clue-figure{margin:9px auto 11px}
+  .challenge .clue-strip{gap:4px}
+  .challenge .memory-line{font-size:12vw}
+  .challenge-prompt{font-size:19px}
+  .clue-label{font-size:13px;min-height:22px}
+  .m-board:has(.m-grids,.m-magic) .clue-figure{display:flex;align-items:center;justify-content:center;gap:10px;max-width:275px;box-shadow:none}
+  .m-board:has(.m-grids,.m-magic) .clue-plate{width:60%;max-width:144px}
+  .m-board:has(.m-grids,.m-magic) .clue-label{background:transparent;font-size:15px}
+}
+@media(max-width:420px){
+  .tools:has(.clue-figure) :is(.help-btn,.clue-figure){padding:.28em .53em}
+  .tools:has(.clue-figure) .help-btn,.tools .clue-label{font-size:15px}
+  .clue-view .clue-tools{gap:5px}
+  .clue-view button{font-size:15px;padding:.22em .41em;border-radius:12px}
+  .clue-info{font-size:15px}
+  .clue-view .clue-tools button:nth-child(2){min-width:40px}
+  .challenge .interface .choices button{font-size:17px}
+  .challenge .puzzle-grid{gap:4px;padding-right:6px}
+  .challenge .puzzle-grid button{min-width:0;min-height:0}
+}
+@media(orientation:landscape) and (max-height:540px){
+  .clue-view .clue-tools{margin:5px 0}
+  .clue-view button{min-height:34px;font-size:16px}
+  .clue-view .clue-scroll{max-height:53dvh}
+  .clue-view .clue-info{font-size:14px;margin-top:5px}
+  .m-board .m-evidence,.challenge .reason{font-size:16px}
+  .moon .sheet:has(.m-board),.parents .sheet:has(#board.challenge){padding-block:10px 14px}
+  .clue-figure{margin-block:8px}
+  .clue-label{font-size:13px;min-height:21px}
+  .challenge .solve,.moon .m-solve{align-self:start}
+}
+@media(hover:hover){.clue-figure:hover{border-color:#9c712d;filter:brightness(1.025)}}
+@media(forced-colors:active){
+  .clue-plate{forced-color-adjust:none}
+  .clue-view button[aria-pressed=true]{outline:3px solid Highlight}
+}

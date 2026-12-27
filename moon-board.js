@@ -9,7 +9,7 @@
     const chip=(name,label)=>`<button class="m-chip" id="m-${name}">${label}</button>`;
     modal(q.title,`<section class="m-board">
       <div class="m-evidence">
-        <p class="m-prompt">${q.prompt}</p>${clues}
+        <p class="m-prompt">${q.prompt}</p>${window.kidFigure(q)}${clues}
         <p class="m-story">${q.story}</p>
         <div class="m-support">${chip('hint',icon('bulb')+' 힌트 1')}${chip('hint2',icon('bulb')+' 힌트 2')}${chip('memo','메모')}</div>
         <p hidden class="m-advice" id="m-advice"></p>

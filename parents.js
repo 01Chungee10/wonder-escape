@@ -14,6 +14,7 @@
     board.innerHTML = `
       <section class="reason">
         <p class="challenge-prompt"></p>
+        ${window.clueFigure(q)}
         <div class="evidence">
           ${clues.length?`<div class="clue-strip" aria-label="모은 단서">${clues.map((c,i)=>`<span>${toy('star')}${c}</span>`).join('')}</div>`:''}
           <p class="story"></p>
@@ -125,7 +126,7 @@
         </div>`;
       } else {
         ui.innerHTML=`<output class="recap"></output><div class="choices">
-          ${q.labels.map((label,i)=>`<button class="tile" data-item="${i}"><span class="rank"></span>${label}</button>`).join('')}
+          ${q.labels.map((label,i)=>`<button class="tile${label.length>5?' long-option':''}" data-item="${i}"><span class="rank"></span>${label}</button>`).join('')}
         </div>${q.memory?'<button class="review">원래 줄 다시 보기</button>':''}`;
         if(q.memory) find('.review').onclick=memorize;
       }

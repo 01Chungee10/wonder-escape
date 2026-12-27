@@ -35,14 +35,15 @@
   };
   const icon = name => `<svg viewBox="0 0 24 24" aria-hidden="true">${paths[name]}</svg>`;
   const parents = new URLSearchParams(location.search).get('mode')==='parents';
-  const storage = parents ? 'wonder-escape.parents.v1' : 'wonder-escape.v1';
+  // A solved room from the original edition must not skip the new challenges.
+  const storage = parents ? 'wonder-escape.parents.contest.v1' : 'wonder-escape.v1';
   document.documentElement.classList.toggle('parents',parents);
   if(parents) document.title='엄마·아빠 초고난도 | '+document.title;
   const empty = () => ({stars:[0,0,0],key:false,finished:false});
   let save = {rooms:worlds.map(empty),sound:true}, saved = true;
-  function readSave() {
+  function readSave(key=storage) {
     try {
-      const old = JSON.parse(localStorage.getItem(storage));
+      const old = JSON.parse(localStorage.getItem(key));
       if (Array.isArray(old?.rooms) && old.rooms.length>0 && old.rooms.length<=worlds.length && old.rooms.every(r=>
         Array.isArray(r?.stars) && r.stars.length===3 && r.stars.every(n=>[0,1,2].includes(n)) &&
         typeof r.key==='boolean' && typeof r.finished==='boolean')) {
@@ -53,6 +54,8 @@
     } catch { saved=false; }
     return null;
   }
+  const previousEdition=parents?readSave('wonder-escape.parents.v1'):null;
+  if(typeof previousEdition?.sound==='boolean')save.sound=previousEdition.sound;
   save=readSave() || save;
   // A sound change or an answer in a second tab must not erase another room.
   const keep = (change='progress') => {
@@ -134,7 +137,7 @@
     const path=cls=>`<svg class="route ${cls}" viewBox="0 0 1040 115" preserveAspectRatio="none" aria-hidden="true"><path d="${d}"/></svg>`;
     stage.innerHTML=`<section class="sky"><div class="map">
       <h1><img class="logo" src="art/logo.webp" alt="태희와 세희의 두근두근 방탈출" width="2172" height="724"></h1>
-      <p>${parents?'엄마·아빠 초고난도':'어느 섬으로 떠나 볼까?'}</p>${path('')}${path('mobile')}
+      <p>${parents?'엄마·아빠 초고난도 · 두뇌 경시전':'어느 섬으로 떠나 볼까?'}</p>${path('')}${path('mobile')}
       <div class="islands">${worlds.map((w,i)=>`<button class="island i${i}" aria-label="${w.name}${save.rooms[i].finished?', 탈출 성공':''}">
         <span class="cover"></span>${save.rooms[i].key?`<span class="badge">${toy('key')}</span>`:''}
         <span class="plate puff">${w.name}<span class="go">${icon('play')}</span></span>
@@ -232,11 +235,11 @@
       return;
     }
     if(parents){
-      modal('엄마·아빠 초고난도',`<p>섬마다 여섯 문제와 마지막 관문이 있습니다.</p>
+      modal('엄마·아빠 초고난도',`<p>두뇌 경시전은 섬마다 여섯 문제와 마지막 관문이 있습니다.</p>
         <div class="tips">
           <p>${toy('star')}한 장소에서 두 문제를 풀면 별과 단서를 얻어요. 별을 누르면 단서를 다시 볼 수 있어요.</p>
           <p>${toy('key')}세 단서를 모아 문을 누르고 마지막 문제를 풀어 보세요.</p>
-          <p>${toy('trophy')}시간제한은 없어요. 힌트 두 단계와 메모장을 활용하세요.</p>
+          <p>${toy('trophy')}그림을 누르면 크게 보고 펜으로 표시할 수 있어요. 시간제한 없이 힌트 두 단계와 메모장도 쓸 수 있어요.</p>
         </div><p class="note">${saved?'어린이 모드와 별도로 이 브라우저에 저장돼요.':'이 브라우저에서는 저장할 수 없어요.'}<br>메모는 이 탭을 닫거나 새로고침하면 지워져요.</p>
         ${action('확인')}`);
       $('#next').onclick=closePanel;
@@ -257,7 +260,8 @@
     modal(parents?'초고난도 탐험 기록':'우리의 탐험 기록',`<p>황금 열쇠를 ${tally()}개 모았어!</p><div class="log">
       ${worlds.map((w,i)=>`<button class="tile i${i}"><span class="cover"></span>${w.name}
       <span>${save.rooms[i].finished?'':save.rooms[i].stars.reduce((a,b)=>a+b,0)+' / 6'}${save.rooms[i].key?toy('key'):''}</span></button>`).join('')}
-      </div><p class="note">섬을 누르면 이어서 놀 수 있어.<br>열쇠를 모은 섬은 다시 도전할 수 있어.</p>`);
+      </div><p class="note">섬을 누르면 이어서 놀 수 있어.<br>열쇠를 모은 섬은 다시 도전할 수 있어.</p>
+      ${previousEdition?`<p class="note old-tally">이전 초고난도에서 모은 열쇠 ${previousEdition.rooms.filter(r=>r.key).length}개와 두뇌 경시전 기록은 따로 보관해요.</p>`:''}`);
     document.querySelectorAll('.log button').forEach((b,i)=>b.onclick=()=>enter(i));
   }
   function clues(){
@@ -272,7 +276,7 @@
     const final=spot===3, step=stars()[spot];
     const q=final?currentQuest().door:currentQuest().spots[spot][step];
     const header=final?'마지막 암호':active().spots[spot][0]+'　'+(step+1)+' / 2';
-    const chapter=parents?'초고난도 · '+header:header;
+    const chapter=parents?'두뇌 경시전 · '+header:header;
     modal(q.title,parents?'<div id="board" class="challenge"></div>':`<p class="prompt">${q.prompt}</p><div id="board"></div>
       <p class="feedback" role="status"></p>
       <div class="tools"><button class="help-btn" id="hint" aria-expanded="false">${icon('bulb')}힌트</button>
@@ -316,7 +320,11 @@
       }
     };
     if(parents) window.startChallenge(q,context,final?currentQuest().clues:[]);
-    else q.start(context);
+    else {
+      q.start(context);
+      const holder=window.hasClueGuide(q)?$('.tools'):context.board;
+      holder.insertAdjacentHTML(holder===context.board?'afterbegin':'beforeend',window.kidFigure(q));
+    }
   }
   function finish(celebrate){
     const w=active(),all=tally()===worlds.length;
