@@ -147,21 +147,24 @@
     });
     window.scrollTo(0,0);
   }
-  function locationFor(world) {
+  function locationFor(world,review=false) {
     // Links to the new adventure can resume here. Home still opens the map.
     const url=new URL(location.href);
     if(world?.id==='coast') url.searchParams.set('island','coast');
     else url.searchParams.delete('island');
+    if(review) url.searchParams.set('review','oido');
+    else url.searchParams.delete('review');
     if(url.href!==location.href) {
       try { history.replaceState(null,'',url) } catch {} // Allow local file play.
     }
   }
-  function enter(i) {
+  function enter(i,review=false) {
     closePanel();
     room=i;
-    locationFor(active());
+    locationFor(active(),review);
     scene();
-    if(save.rooms[i].finished) finish(false);
+    if(review) openMuseum();
+    else if(save.rooms[i].finished) finish(false);
   }
   function scene(focus) {
     document.body.className='playing';
@@ -183,6 +186,11 @@
       <button class="message puff">${message}${coast && !ready ? icon("help") : ""}</button>
     </section>`;
     drawHud();
+    if(coast) {
+      $('#home').insertAdjacentHTML('afterend','<button id="oido" class="museum-link puff"></button>');
+      $('#oido').innerHTML=museum.label();
+      $('#oido').onclick=openMuseum;
+    }
     document.querySelectorAll('.spot').forEach((btn,i)=>btn.onclick=()=>stars()[i]===2?clues():puzzle(i));
     $('.door').onclick=()=>ready?puzzle(3):clues();
     $('.message').onclick=()=>ready?puzzle(3):how();
@@ -316,10 +324,12 @@
       <p>${all && w.id==='coast'?currentQuest().outro+'<br>':''}${all?(parents?'엄마와 아빠, 초고난도 황금 열쇠를 모두 모았어요!':'태희와 세희, 둘이서 황금 열쇠를 모두 모았어!'):currentQuest().outro}</p>
       <div class="keyrow">${save.rooms.map(r=>`<span class="${r.key?'':'dim'}">${toy('key')}</span>`).join('')}</div>
       ${celebrate?`<p class="note solution">${currentQuest().door.why}</p>`:''}
+      ${w.id==='coast'?`<button class="museum-link puff" id="oido-end">${museum.label()}</button>`:''}
       ${action('섬 지도로 가기')}${action(w.name+' 다시 도전','replay','secondary')}`,back,
       w.id==='coast'?'<img class="reef-ending" src="art/coast-ending.webp" alt="돌문 너머 바닷가 마을에서 황금 열쇠를 든 수달">':
         `<div class="award">${toy(all?'trophy':'key')}</div>`);
     $('#next').onclick=back;
+    if(w.id==='coast') $('#oido-end').onclick=openMuseum;
     $('#replay').onclick=()=>{save.rooms[room]={...empty(),key:true};keep('replay');closePanel();scene()};
     if(celebrate) burst();
   }
@@ -336,7 +346,19 @@
   }
   window.addEventListener('pageshow', refreshMap);
   window.addEventListener('storage',e=>{if(e.key===storage) refreshMap()});
-  const destination=new URLSearchParams(location.search).get('island');
-  if(destination==='coast') enter(worlds.findIndex(w=>w.id===destination));
+  const museum=window.createOidoJournal({parents,modal,toy,icon,pop,burst});
+  function openMuseum(){
+    locationFor(active(),true);
+    museum.open(()=>{
+      locationFor(active());
+      $('#oido').innerHTML=museum.label();
+      if(save.rooms[room].finished) return finish(false);
+      closePanel();
+      $('#oido').focus({preventScroll:true});
+    });
+  }
+  const params=new URLSearchParams(location.search);
+  const review=params.get('review')==='oido';
+  if(params.get('island')==='coast'||review) enter(worlds.findIndex(w=>w.id==='coast'),review);
   else map();
 })();
